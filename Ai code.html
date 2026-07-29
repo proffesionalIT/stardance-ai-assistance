@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Gemini AI Project</title>
+  <style>
+    .ai-container { max-width: 500px; margin: 40px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; font-family: sans-serif; }
+    textarea { width: 100%; height: 100px; padding: 10px; margin-bottom: 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+    button { padding: 10px 20px; background-color: #ec3750; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    .response-box { margin-top: 15px; padding: 15px; background-color: #f9f9f9; border-left: 4px solid #007bff; border-radius: 4px; min-height: 40px; }
+  </style>
+</head>
+<body>
+
+<div class="ai-container">
+  <h2>Ask My Gemini AI</h2>
+  <textarea id="userInput" placeholder="Ask me anything about space..."></textarea>
+  <button onclick="askGemini()">Submit to AI</button>
+  <div id="aiResponse" class="response-box">The AI answer will appear here...</div>
+</div>
+
+<script>
+async function askGemini() {
+  const userPrompt = document.getElementById("userInput").value;
+  const outputDiv = document.getElementById("aiResponse");
+  
+  if (!userPrompt.trim()) {
+    outputDiv.innerText = "Please type something first!";
+    return;
+  }
+  
+  outputDiv.innerText = "Thinking...";
+
+  // REPLACE THIS WITH YOUR ACTUAL GEMINI API KEY
+  const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; 
+  const url = `https://googleapis.com{API_KEY}`;
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: userPrompt }] }]
+      })
+    });
+
+    const data = await response.json();
+    
+    // Extract the text response from Gemini's data structure
+    const aiText = data.candidates[0].content.parts[0].text;
+    outputDiv.innerText = aiText;
+    
+  } catch (error) {
+    outputDiv.innerText = "Error communicating with Gemini.";
+    console.error(error);
+  }
+}
+</script>
+
+</body>
+</html>
